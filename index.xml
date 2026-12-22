@@ -27,6 +27,10 @@
         <changelog><![CDATA[First release through ReaPack. An instrument that only makes Reese basses: eight ways of generating one, tempo-lockable beating, and a rack of tools for mangling the result. Needs REAPER 6.74 or newer.]]></changelog>
         <source main="main">https://raw.githubusercontent.com/KallumS/Reese-Basser/d72d2b4b6c567cbd5f359352caaf120d0c65e0c9/ReeseBasser.jsfx</source>
       </version>
+      <version name="1.4" author="kallums" time="2026-12-22T19:47:50Z">
+        <changelog><![CDATA[Themes: Options → Theme shows the window in any of Kalibre's eleven colour themes. What a click changes now fades (Reduce Motion in the same menu stops them). No line under a chosen button: its colour says it's chosen.]]></changelog>
+        <source main="main">https://raw.githubusercontent.com/KallumS/Reese-Basser/5a0f91162d4c9191703b1c7e3a74b775e19a5880/ReeseBasser.jsfx</source>
+      </version>
       <metadata>
         <description><![CDATA[{\pard Reese Basser\par
 A REAPER instrument that only makes Reese basses, with eight ways of generating one, tempo-lockable beating, and a rack of tools for mangling the result.\par

@@ -240,6 +240,13 @@ The **Options** button (top right) has:
   because that is information rather than decoration. A beat faster than three a second holds
   the bar still anyway, so it never flashes.
 
+- **Options → Theme**: the window in any of Kalibre's eleven colour themes:
+  Midnight Yellow (as it always was), Violet Lime, Crimson Night, Obsidian,
+  Porcelain (the light one), Cobalt Flare, Emerald Glow, Ember Gold,
+  Frostbite, Copper Tide and Plum Gold.
+- What a click changes in the window passes from how it was to how it is,
+  instead of jumping. **Reduce Motion** in the same menu stops them.
+
 Both are saved with the project, like any parameter (as *Interface Size* and *Reduce Motion*,
 parameters 101 and 102). They are also stored in a REAPER preset you save, and the built-in
 presets and Mutate never change them.

@@ -199,7 +199,7 @@ def hig_tests(exe, out):
                        inside and one and rings[want] == rings[0])
         notacc = not any(ui_checks.other_rings(l) for l in logs)
         fails += check(f'page {page}: the ring is near-white #F2F4F7, never an accent', notacc)
-        # not colour alone: each switch has one bar under its chosen segment, the chosen tab a thick one
+        # what is chosen says so by its fill: no line under a switch's segment or the chosen tab
         rects = [tuple(map(float, l.split()[1:5])) for l in logs[0] if l.startswith('rect ')]
         bars = []
         for fid, kind, x, y, w, h in focus:
@@ -208,8 +208,8 @@ def hig_tests(exe, out):
                                 if rh == 3 and ry == y + h - 4 and x <= rx and rx + rw <= x + w))
             if kind == 6 and fid == 300 + page:
                 bars.append(sum(1 for rx, ry, rw, rh in rects if rh == 4 and ry == y + h - 4 and rx == x))
-        fails += check(f'page {page}: the chosen segment of every switch and the chosen tab carry a bar',
-                       bars and all(b == 1 for b in bars), str(bars))
+        fails += check(f'page {page}: no line under a switch\'s chosen segment or the chosen tab',
+                       bars and not any(bars), str(bars))
         short = [f for f in focus if f[5] < 28]
         fails += check(f'page {page}: every control at least 28 tall', not short, str(short[:4]))
         close = ui_checks.spacing(focus)

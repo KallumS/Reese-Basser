@@ -1,7 +1,7 @@
 desc:Reese Basser — Reese Bass Synthesizer
 tags:instrument synthesizer bass reese
 //author: Reese Basser
-//version: 1.3
+//version: 1.4
 //
 // A monophonic synthesizer that only makes Reese basses, but makes them well.
 // Eight generation methods (engines), tempo-lockable beating, a Reese-focused
@@ -130,6 +130,7 @@ slider100:m6amt=0<-100,100,0.1>-Mod 6 Amount
 // Saved with the project like any parameter. Not touched by the built-in presets or Mutate.
 slider101:iface_size=0<0,4,1{100%,125%,150%,200%,Fit to Window}>-Interface Size
 slider102:reduce_motion=0<0,1,1{Off,On}>-Reduce Motion
+slider103:0<0,10,1{Midnight Yellow,Violet Lime,Crimson Night,Obsidian,Porcelain,Cobalt Flare,Emerald Glow,Ember Gold,Frostbite,Copper Tide,Plum Gold}>-Theme
 
 @init
 ext_noinit = 1;
@@ -982,7 +983,198 @@ function fmt_val(dest, i) local(v, u, e, n) (
 );
 
 // ---------------------------------------------------------------- drawing (logical coords)
-function col(r, g, b, a) ( gfx_r = r; gfx_g = g; gfx_b = b; gfx_a = a; );
+// ==== The look: themes and fades. The same in every device of the family. ====
+//
+// Themes are Kalibre's. The window is drawn in the first one's colours, and
+// kt_turn(), after a colour is set, turns it to the chosen theme's: a grey to
+// the theme's grey of the same step, the yellow to the theme's accent, any other
+// colour its own hue at the theme's brightness. In the first it does nothing.
+// A click's change fades in over a sixth of a second (kt_begin, kt_end): what
+// was shown is laid over what is, less of it each frame. A drag is never faded.
+// kt_host is 1 in a host that does both itself (Kalibre).
+KT_THEMES = 11;
+
+function kt_pick(n)
+(
+  n == 1 ? ( // Violet Lime
+    kt_a = 0x9BFF5A; kt_1 = 0x150D19; kt_2 = 0x201427; kt_3 = 0x25172D; kt_4 = 0x2C1C36; kt_5 = 0x463153;
+    kt_6 = 0x7C658B; kt_7 = 0x9786A2; kt_8 = 0xBBB6BF; kt_9 = 0xE1DEE2; kt_10 = 0xF4F3F4;
+  )
+  : n == 2 ? ( // Crimson Night
+    kt_a = 0xFF7E6E; kt_1 = 0x1B0B0C; kt_2 = 0x291213; kt_3 = 0x301516; kt_4 = 0x39181A; kt_5 = 0x582D30;
+    kt_6 = 0x906063; kt_7 = 0xA58385; kt_8 = 0xC0B5B5; kt_9 = 0xE3DEDE; kt_10 = 0xF4F3F3;
+  )
+  : n == 3 ? ( // Obsidian
+    kt_a = 0xC9B6FF; kt_1 = 0x080809; kt_2 = 0x0D0C0E; kt_3 = 0x0F0E11; kt_4 = 0x111114; kt_5 = 0x1D1C20;
+    kt_6 = 0x75737D; kt_7 = 0x929097; kt_8 = 0xB9B9BB; kt_9 = 0xE0E0E1; kt_10 = 0xF3F3F4;
+  )
+  : n == 4 ? ( // Porcelain
+    kt_a = 0x7CC6FF; kt_1 = 0xFBFBFC; kt_2 = 0xF0F1F2; kt_3 = 0xEAEBEE; kt_4 = 0xE6E7EA; kt_5 = 0xC8CBD0;
+    kt_6 = 0x7E8590; kt_7 = 0x7A7E85; kt_8 = 0x434B56; kt_9 = 0x1E1E20; kt_10 = 0x0C0C0C;
+  )
+  : n == 5 ? ( // Cobalt Flare
+    kt_a = 0xFF8A70; kt_1 = 0x0B101B; kt_2 = 0x11182A; kt_3 = 0x141C31; kt_4 = 0x18213A; kt_5 = 0x2C3859;
+    kt_6 = 0x5F6D91; kt_7 = 0x828CA6; kt_8 = 0xB4B8C0; kt_9 = 0xDEDFE3; kt_10 = 0xF3F3F4;
+  )
+  : n == 6 ? ( // Emerald Glow
+    kt_a = 0x6CFF8E; kt_1 = 0x0D1910; kt_2 = 0x142719; kt_3 = 0x172D1E; kt_4 = 0x1C3623; kt_5 = 0x31533B;
+    kt_6 = 0x658B6F; kt_7 = 0x86A28E; kt_8 = 0xBDC3BE; kt_9 = 0xDEE2E0; kt_10 = 0xF3F4F3;
+  )
+  : n == 7 ? ( // Ember Gold
+    kt_a = 0xFFCB45; kt_1 = 0x1A0F0D; kt_2 = 0x271713; kt_3 = 0x2E1B17; kt_4 = 0x37201B; kt_5 = 0x543730;
+    kt_6 = 0x8C6B63; kt_7 = 0xA28B85; kt_8 = 0xBFB7B5; kt_9 = 0xE2DFDE; kt_10 = 0xF4F3F3;
+  )
+  : n == 8 ? ( // Frostbite
+    kt_a = 0x8FF3FF; kt_1 = 0x0D161A; kt_2 = 0x132127; kt_3 = 0x17272E; kt_4 = 0x1B2E37; kt_5 = 0x304A54;
+    kt_6 = 0x63808C; kt_7 = 0x859AA2; kt_8 = 0xB5BCBF; kt_9 = 0xDEE1E2; kt_10 = 0xF3F4F4;
+  )
+  : n == 9 ? ( // Copper Tide
+    kt_a = 0xFFA04D; kt_1 = 0x0C1A18; kt_2 = 0x122824; kt_3 = 0x15302B; kt_4 = 0x193833; kt_5 = 0x2E564F;
+    kt_6 = 0x618F86; kt_7 = 0x84A49E; kt_8 = 0xBEC5C4; kt_9 = 0xDEE3E2; kt_10 = 0xF3F4F4;
+  )
+  : n == 10 ? ( // Plum Gold
+    kt_a = 0xFFD166; kt_1 = 0x180F16; kt_2 = 0x241622; kt_3 = 0x2B1A28; kt_4 = 0x331F2F; kt_5 = 0x4F364B;
+    kt_6 = 0x866982; kt_7 = 0x9E8A9B; kt_8 = 0xBDB7BC; kt_9 = 0xE2DFE1; kt_10 = 0xF4F3F4;
+  );
+  kt_0 = n == 4 ? 0xFFFFFF : 0; kt_11 = n == 4 ? 0 : 0xFFFFFF;   // Porcelain is the light one
+  kt_light = n == 4;
+  kt_n = n;
+);
+
+function kt_lin(v) ( v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ^ 2.4; );
+function kt_lum(r, g, b) ( 0.2126 * kt_lin(r) + 0.7152 * kt_lin(g) + 0.0722 * kt_lin(b); );
+function kt_lumc(c) ( kt_lum(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255); );
+function kt_step(lo, hi, y0, y1) ( kt_lo = lo; kt_hi = hi; kt_t = min(1, (kt_yy - y0) / (y1 - y0)); );
+function kt_hue(r, g, b) local(mx, mn, d) // to kt_h, 0 to 6
+(
+  mx = max(r, max(g, b)); mn = min(r, min(g, b)); d = max(0.000001, mx - mn);
+  kt_h = mx == mn ? 0 : mx == r ? (g - b) / d + (g < b ? 6 : 0) : mx == g ? (b - r) / d + 2 : (r - g) / d + 4;
+  kt_s = mx == mn ? 0 : d / max(0.000001, 1 - abs(mx + mn - 1));
+);
+
+function kt_turn() local(r, g, b, chroma, gr, gg, gb, want, ah, as, hr, hg, hb, lo, hi, m, c, k, d)
+(
+  kt_n > 0 ? (
+    r = min(1, max(0, gfx_r)); g = min(1, max(0, gfx_g)); b = min(1, max(0, gfx_b));
+    kt_yy = kt_lum(r, g, b);
+    kt_yy < 0.006897 ? kt_step(kt_0, kt_1, 0.000000, 0.006897)
+    : kt_yy < 0.012197 ? kt_step(kt_1, kt_2, 0.006897, 0.012197)
+    : kt_yy < 0.015733 ? kt_step(kt_2, kt_3, 0.012197, 0.015733)
+    : kt_yy < 0.020056 ? kt_step(kt_3, kt_4, 0.015733, 0.020056)
+    : kt_yy < 0.050607 ? kt_step(kt_4, kt_5, 0.020056, 0.050607)
+    : kt_yy < 0.175588 ? kt_step(kt_5, kt_6, 0.050607, 0.175588)
+    : kt_yy < 0.280544 ? kt_step(kt_6, kt_7, 0.175588, 0.280544)
+    : kt_yy < 0.464918 ? kt_step(kt_7, kt_8, 0.280544, 0.464918)
+    : kt_yy < 0.749921 ? kt_step(kt_8, kt_9, 0.464918, 0.749921)
+    : kt_yy < 0.902940 ? kt_step(kt_9, kt_10, 0.749921, 0.902940)
+    : kt_step(kt_10, kt_11, 0.902940, 1.000000);
+    gr = (((kt_lo >> 16) & 255) * (1 - kt_t) + ((kt_hi >> 16) & 255) * kt_t) / 255;
+    gg = (((kt_lo >> 8) & 255) * (1 - kt_t) + ((kt_hi >> 8) & 255) * kt_t) / 255;
+    gb = ((kt_lo & 255) * (1 - kt_t) + (kt_hi & 255) * kt_t) / 255;
+    chroma = max(r, max(g, b)) - min(r, min(g, b));
+    chroma > 0.05 ? (
+      want = kt_lumc(kt_lo) * (1 - kt_t) + kt_lumc(kt_hi) * kt_t;
+      kt_hue(r, g, b); ah = kt_h; as = kt_s;
+      d = abs(ah - 0.949020); d > 3 ? d = 6 - d;
+      d < 0.48 && as >= 0.3 ? ( // the family's yellows and oranges: the accent
+        kt_hue(((kt_a >> 16) & 255) / 255, ((kt_a >> 8) & 255) / 255, (kt_a & 255) / 255);
+        ah = kt_h; as *= kt_s;
+        want = kt_light ? max(want, 0.13) : min(want, kt_lumc(kt_a));
+      );
+      hr = min(1, max(0, abs(ah - 3) - 1)) - 0.5;
+      hg = min(1, max(0, 2 - abs(ah - 2))) - 0.5;
+      hb = min(1, max(0, 2 - abs(ah - 4))) - 0.5;
+      lo = 0; hi = 1; k = 0;
+      while (k < 12) (
+        m = (lo + hi) * 0.5; c = (1 - abs(2 * m - 1)) * as;
+        kt_lum(m + c * hr, m + c * hg, m + c * hb) < want ? lo = m : hi = m;
+        k += 1;
+      );
+      k = min(1, (chroma - 0.05) / 0.1); // a grey with a little colour is partly both
+      gr += (m + c * hr - gr) * k; gg += (m + c * hg - gg) * k; gb += (m + c * hb - gb) * k;
+    );
+    gfx_r = gr; gfx_g = gg; gfx_b = gb;
+  );
+);
+
+// What gfx_clear wants, of the colour set now.
+function kt_clear() ( gfx_clear = floor(gfx_r * 255 + 0.5) + floor(gfx_g * 255 + 0.5) * 256 + floor(gfx_b * 255 + 0.5) * 65536; );
+
+KT_WAS = 126; KT_SHOWN = 127; // images
+function kt_copy(from, to) local(x, y, a, d, m)
+(
+  x = gfx_x; y = gfx_y; a = gfx_a; d = gfx_dest; m = gfx_mode;
+  gfx_setimgdim(to, gfx_w, gfx_h); gfx_dest = to; gfx_x = 0; gfx_y = 0; gfx_a = 1;
+  gfx_mode = 6; // every pixel as it is
+  gfx_blit(from, 1, 0);
+  gfx_x = x; gfx_y = y; gfx_a = a; gfx_dest = d; gfx_mode = m;
+);
+
+// First in @gfx: the theme, and a press or a release heard.
+function kt_begin() local(down)
+(
+  kt_pick(kt_host ? 0 : min(KT_THEMES - 1, max(0, floor(slider103 + 0.5))));
+  down = mouse_cap & 3;
+  down != kt_down ? (
+    down ? ( kt_dx = mouse_x; kt_dy = mouse_y; kt_drag = 0; );
+    !kt_drag && kt_kept && kt_w == gfx_w && kt_hh == gfx_h && !kt_host && reduce_motion < 0.5 ? (
+      kt_copy(KT_SHOWN, KT_WAS); kt_fade = 1; kt_new = 1;
+    );
+    kt_down = down;
+  );
+  down && !kt_drag && abs(mouse_x - kt_dx) + abs(mouse_y - kt_dy) >= 4 * max(1, gfx_ext_retina) ? ( kt_drag = 1; kt_fade = 0; );
+);
+
+// Last in @gfx: what was shown, going; then what is shown, kept while the pointer is here.
+function kt_end() local(k, m)
+(
+  kt_w != gfx_w || kt_hh != gfx_h ? kt_fade = 0;
+  kt_fade ? (
+    kt_new ? ( kt_new = 0; kt_t0 = time_precise(); ); // from now: a menu may have been open since
+    k = 1 - (time_precise() - kt_t0) / 0.16;
+    k <= 0 ? kt_fade = 0 : (
+      gfx_a = k * k * (3 - 2 * k); gfx_x = 0; gfx_y = 0;
+      m = gfx_mode; gfx_mode = 6;
+      gfx_blit(KT_WAS, 1, 0);
+      gfx_a = 1; gfx_mode = m;
+    );
+  );
+  kt_w = gfx_w; kt_hh = gfx_h;
+  kt_kept = !kt_host && reduce_motion < 0.5 && (kt_down || (mouse_x >= 0 && mouse_y >= 0 && mouse_x < gfx_w && mouse_y < gfx_h));
+  kt_kept ? kt_copy(-1, KT_SHOWN);
+);
+
+// The choice, as items at the end of a menu; and what was chosen, given the number of the first.
+function kt_name(n)
+(
+  n == 0 ? "Midnight Yellow"
+  : n == 1 ? "Violet Lime"
+  : n == 2 ? "Crimson Night"
+  : n == 3 ? "Obsidian"
+  : n == 4 ? "Porcelain"
+  : n == 5 ? "Cobalt Flare"
+  : n == 6 ? "Emerald Glow"
+  : n == 7 ? "Ember Gold"
+  : n == 8 ? "Frostbite"
+  : n == 9 ? "Copper Tide"
+  : "Plum Gold";
+);
+function kt_items(m) local(i)
+(
+  !kt_host ? (
+    strcat(m, "||>Theme"); i = 0;
+    loop(KT_THEMES,
+      strcat(m, "|"); slider103 == i ? strcat(m, "!"); i == KT_THEMES - 1 ? strcat(m, "<"); strcat(m, kt_name(i));
+      i += 1;
+    );
+  );
+);
+function kt_took(r, first)
+(
+  r >= first && r < first + KT_THEMES ? ( slider103 = r - first; sliderchange(slider103); );
+);
+// ==== end of the look ====
+function col(r, g, b, a) ( gfx_r = r; gfx_g = g; gfx_b = b; gfx_a = a; kt_turn(); );
 function RF(x, y, w, h) ( gfx_rect(ui_ox + x*ui_s, ui_oy + y*ui_s, max(1, w*ui_s), max(1, h*ui_s)); );
 function RO(x, y, w, h) local(x0, y0, x1, y1) (
   x0 = floor(ui_ox + x*ui_s); y0 = floor(ui_oy + y*ui_s);
@@ -1202,7 +1394,6 @@ function segs(i, x, y, w, h) local(n, j, sw, hit, on, foc, v) (
     on = slider(i) == j;
     on ? col(acr*0.35, acg*0.35, acb*0.35, 1) : col(0.07, 0.075, 0.09, 1);
     RF(x + j*sw, y, sw, h);
-    on ? ( col(acr, acg, acb, 1); RF(x + j*sw + 1, y + h - 4, sw - 2, 3); );
     c_edge(); RO(x + j*sw, y, sw, h);
     font(6); on || hit ? col(1, 1, 1, 1) : c_sec();
     TX(list_item(#sg, PENUM[i], j), x + j*sw, y, sw, h, 5);
@@ -1877,6 +2068,7 @@ throb_n >= 512 ? (
 ui_f0 = f0; ui_beat = beat_eff; ui_fc = fc;
 
 @gfx 960 684
+kt_begin();
 // ---------------------------------------------------------------- frame setup
 // Paged UI on a 960 x 684 logical canvas. Pages: 0 synth, 1 mod, 2 fx.
 // NOTE: @gfx runs in its own thread - only use ui_* globals (or function locals) here, never
@@ -1968,18 +2160,20 @@ button(204, "MUTATE", "Mutate: randomise part of the sound for happy accidents. 
   ui_res > 0 ? ask_change(0, ui_res);
 );
 accent(0.8, 0.82, 0.86);
-button(205, "Options", "Options: interface size and reduced motion. A larger size needs a wider window.", 848, 8, 100, 28) ? (
+button(205, "Options", "Options: interface size, reduced motion and theme. A larger size needs a wider window.", 848, 8, 100, 28) ? (
   gfx_x = ui_ox + 848*ui_s; gfx_y = ui_oy + 36*ui_s;
-  sprintf(#om, "%sInterface Size 100%%|%sInterface Size 125%%|%sInterface Size 150%%|%sInterface Size 200%%|%sFit Interface to Window||%sReduce Motion||#Reese Basser 1.3",
+  sprintf(#om, "%sInterface Size 100%%|%sInterface Size 125%%|%sInterface Size 150%%|%sInterface Size 200%%|%sFit Interface to Window||%sReduce Motion",
           iface_size == 0 ? "!" : "", iface_size == 1 ? "!" : "", iface_size == 2 ? "!" : "",
           iface_size == 3 ? "!" : "", iface_size == 4 ? "!" : "", reduce_motion ? "!" : "");
+  kt_items(#om); strcat(#om, "||#Reese Basser 1.4");
   ui_res = gfx_showmenu(#om);
+  kt_took(ui_res, 7);
   ui_res >= 1 && ui_res <= 5 ? ( iface_size = ui_res - 1; sliderchange(iface_size); );
   ui_res == 6 ? ( reduce_motion = !reduce_motion; sliderchange(reduce_motion); );
 );
 
 // ---------------------------------------------------------------- page tabs
-// The chosen tab is filled and carries a thick bar; the others a thin one.
+// The chosen tab is filled; the others carry a thin bar in their colour.
 function tab(str, x, w, page) local(hit, on, foc) (
   hit = inr(x, 64, w, 28); on = ui_page == page;
   foc = focusable(300 + page, 6, x, 64, w, 28);
@@ -1988,7 +2182,7 @@ function tab(str, x, w, page) local(hit, on, foc) (
                                      "FX + Mangle page: distortion, movement, mangle and stereo.";
   on ? col(acr*0.35, acg*0.35, acb*0.35, 1) : col(hit ? 0.15 : 0.11, hit ? 0.165 : 0.12, hit ? 0.2 : 0.145, 1);
   RF(x, 64, w, 28);
-  on ? ( col(acr, acg, acb, 1); RF(x, 88, w, 4); ) : ( col(acr, acg, acb, 0.6); RF(x, 91, w, 1); );
+  !on ? ( col(acr, acg, acb, 0.6); RF(x, 91, w, 1); );
   c_edge(); RO(x, 64, w, 28);
   font(3); on || hit ? col(1, 1, 1, 1) : c_sec(); TX(str, x, 64, w, 28, 5);
   foc ? focus_ring(x, 64, w, 28);
@@ -2252,3 +2446,4 @@ ui_ovx ? (
 FOCUSL[ui_fn*8] = 0;   // ends the list (read by the tests)
 mouse_wheel = 0; mouse_hwheel = 0;
 ui_last_cap = mouse_cap;
+kt_end();

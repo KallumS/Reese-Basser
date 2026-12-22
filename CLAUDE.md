@@ -143,3 +143,14 @@ defaults in ENGDEF), cutoff=22, quality=80 (oversampling), volume=81, mod matrix
   `ccr-f2d9adc9-lanc9o`. Commit messages are descriptive; no PR unless asked.
 - Never commit Apple's guideline pages: they are Apple's copyrighted text. Refer to them by page.
 - Don't commit Cockos documentation verbatim. Summarise verified facts in docs/JSFX_NOTES.md instead.
+
+## Themes and fades
+
+The window is drawn in one of eleven themes, chosen in Options → Theme
+(ADR-016), and what a click changes fades. The `kt_…` functions hold both.
+Colours stay written in the house scheme and are turned as they're set, so
+**every new `gfx_set` or `gfx_r = …` goes through the function that ends with
+`kt_turn()`**. `kt_begin()` starts a frame and `kt_end()` ends it; images 126
+and 127 are theirs. New sliders go after Theme. `kt_host` set by the host
+(Kalibre) means it does both itself. The code is the same in the whole family:
+change it everywhere or nowhere.

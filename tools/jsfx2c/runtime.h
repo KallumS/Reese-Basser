@@ -48,6 +48,7 @@ RF(midisend); RF(slider_automate); RF(sliderchange); RF(slider_show); RF(memset)
 RF(freembuf); RF(time_precise); RF(gfx_set); RF(gfx_rect); RF(gfx_line); RF(gfx_lineto);
 RF(gfx_circle); RF(gfx_arc); RF(gfx_roundrect); RF(gfx_drawstr); RF(gfx_setfont); RF(gfx_triangle);
 RF(gfx_showmenu); RF(gfx_drawnumber); RF(gfx_getchar); RF(gfx_setcursor); RF(gfx_gradrect); RF(gfx_getfont);
+RF(gfx_setimgdim); RF(gfx_blit);
 RF(strlen); RF(strcpy); RF(strcat); RF(strcmp); RF(stricmp); RF(strcpy_substr); RF(str_getchar);
 RF(str_setchar); RF(sprintf); RF(strncpy); RF(match); RF(matchi); RF(printf);
 double r_strcpy_2(double d, double s);

@@ -369,6 +369,7 @@ RUNTIME_FUNCS = {
     'gfx_arc': None, 'gfx_roundrect': None, 'gfx_drawstr': None, 'gfx_setfont': None,
     'gfx_triangle': None, 'gfx_showmenu': 1, 'gfx_drawnumber': 2, 'gfx_getchar': None,
     'gfx_setcursor': None, 'gfx_gradrect': None, 'gfx_getfont': None,
+    'gfx_setimgdim': None, 'gfx_blit': None,
     'strlen': 1, 'strcpy': 2, 'strcat': 2, 'strcmp': 2, 'stricmp': 2, 'strcpy_substr': None,
     'str_getchar': None, 'str_setchar': None, 'sprintf': None, 'strncpy': 3, 'match': None, 'matchi': None,
     'printf': None,
@@ -381,7 +382,7 @@ ARG_RANGE = {'gfx_rect': (4, 4), 'gfx_line': (4, 5), 'gfx_lineto': (2, 3), 'gfx_
              'gfx_triangle': (6, 40), 'gfx_showmenu': (1, 1), 'gfx_set': (1, 7),
              'slider_automate': (1, 2), 'sliderchange': (1, 1), 'strcpy_substr': (4, 4),
              'str_getchar': (2, 3), 'midirecv': (3, 4), 'time_precise': (0, 1),
-             'gfx_getfont': (0, 1), 'gfx_getchar': (0, 2), 'match': (2, 40), 'matchi': (2, 40)}
+             'gfx_getfont': (0, 1), 'gfx_setimgdim': (3, 3), 'gfx_blit': (3, 15), 'gfx_getchar': (0, 2), 'match': (2, 40), 'matchi': (2, 40)}
 
 
 class CGen:

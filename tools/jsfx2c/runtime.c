@@ -312,6 +312,9 @@ RF(gfx_setfont) {
   GL("font %.2f %d %s\n", font_size, (int)font_flags[idx], font_face[idx][0] ? font_face[idx] : "Arial");
   return 0;
 }
+/* offscreen pictures, for the fades: one laid over the window is logged, one kept offscreen isn't */
+RF(gfx_setimgdim) { (void)n; return a[0]; }
+RF(gfx_blit) { (void)n; if (a[0] >= 0) GL("blit %g %.4f\n", a[0], v_gfx_a); return 0; }
 RF(gfx_getfont) {
   if (n >= 1) strcpy(strw(a[0]), font_face[font_cur][0] ? font_face[font_cur] : "Arial");
   return font_cur;

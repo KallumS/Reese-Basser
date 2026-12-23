@@ -259,6 +259,12 @@ and what two of them a frame apart look like in REAPER's undo history; how the w
 interface looks when the FX window is resized; everything still open from session 4 (keys,
 the system font, 125%/150%).
 
+## Session 6 (23 December 2026): Hard Sync's aliasing (1.5)
+
+A review of the whole family found Hard Sync's edges drawn raw. Smoothed (ADR-017), with a
+measurement in `test_render.py` that failed first: −20 to −27 dB before, −64 to −70 after. Not
+yet heard in REAPER.
+
 ## Current status (end of session 5)
 
 - **v1.3 on `ccr-f2d9adc9-lanc9o`** (with 1.1.1 and 1.2), not yet run in REAPER.

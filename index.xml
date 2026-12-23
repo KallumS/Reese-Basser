@@ -31,6 +31,10 @@
         <changelog><![CDATA[Themes: Options → Theme shows the window in any of Kalibre's eleven colour themes. What a click changes now fades (Reduce Motion in the same menu stops them). No line under a chosen button: its colour says it's chosen.]]></changelog>
         <source main="main">https://raw.githubusercontent.com/KallumS/Reese-Basser/5a0f91162d4c9191703b1c7e3a74b775e19a5880/ReeseBasser.jsfx</source>
       </version>
+      <version name="1.5" author="kallums" time="2026-12-23T17:11:53Z">
+        <changelog><![CDATA[Hard Sync is cleaner: the haze over high notes (aliasing) is about 40 dB quieter. Nothing else changes.]]></changelog>
+        <source main="main">https://raw.githubusercontent.com/KallumS/Reese-Basser/6440214be961b223904391f8c94561cc9922165c/ReeseBasser.jsfx</source>
+      </version>
       <metadata>
         <description><![CDATA[{\pard Reese Basser\par
 A REAPER instrument that only makes Reese basses, with eight ways of generating one, tempo-lockable beating, and a rack of tools for mangling the result.\par

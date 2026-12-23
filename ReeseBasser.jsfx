@@ -1,7 +1,7 @@
 desc:Reese Basser — Reese Bass Synthesizer
 tags:instrument synthesizer bass reese
 //author: Reese Basser
-//version: 1.4
+//version: 1.5
 //
 // A monophonic synthesizer that only makes Reese basses, but makes them well.
 // Eight generation methods (engines), tempo-lockable beating, a Reese-focused
@@ -190,6 +190,21 @@ function pulse(ph, dt, w) local(p2) (
   (ph < w ? 1 : -1) + blep(ph, dt) - blep(p2, dt);
 );
 function tri(ph) ( 4*abs(ph - 0.5) - 1; );
+// Hard sync's edges: the slave (saw to square, m) as it goes from this sample to the next. Its own
+// wrap, the square's middle and the master's reset each fall between the two, so each is smoothed
+// on both: what this sample needs is the answer, what the next one needs is left in sync_next.
+function sync_edge(t, h) ( sync_now += h*0.5*(1 - t)*(1 - t); sync_next -= h*0.5*t*t; );
+function sync_edges(ph, dt, p2, d2, m) local(till, t, r) (
+  sync_now = sync_next = 0;
+  till = ph + dt >= 1 ? (1 - ph)/dt : 1;
+  t = (1 - p2)/d2; t <= till ? sync_edge(t, 4*m - 2);
+  t = (0.5 - p2)/d2; t > 0 && t <= till ? sync_edge(t, -2*m);
+  ph + dt >= 1 ? (
+    r = p2 + till*d2; r >= 1 ? r -= 1;
+    sync_edge(till, -2*r*(1 - m) + (r < 0.5 ? 0 : 2*m));
+  );
+  sync_now;
+);
 // saw -> square -> triangle -> sine
 function wave_morph(ph, dt, m) local(a, s, q) (
   m < 0.3333 ? ( a = m*3; s = saw(ph, dt); q = pulse(ph, dt, 0.5); s + (q - s)*a; ) :
@@ -1860,6 +1875,7 @@ voice_on ? (
         O_PH[k] = ph; O_PH2[k] = ph2;
         y = ph2 + ph2 - 1;
         sy_morph > 0 ? y += ((ph2 < 0.5 ? 1 : -1) - y)*sy_morph;
+        y += O_FB[k] + sync_edges(ph, dt, ph2, dt2, sy_morph); O_FB[k] = sync_next;
         y += sy_mix*(ph + ph - 1 - blep(ph, dt));
         y *= O_FB[k + 32]*0.8;
         sl += y*O_GL[k]; sr += y*O_GR[k];

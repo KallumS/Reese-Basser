@@ -298,3 +298,21 @@ window has it in REAPER too, and for the line under a chosen button to go.
   checked in the family's own hosts and in Kalibre, not yet in REAPER itself.
 - REAPER can't tell a script about the Mac's Reduce Motion, so the choice is
   in the window.
+
+## ADR-017: Hard Sync's edges are smoothed
+
+**Status:** accepted (2026-12-23)
+**Context:** Every engine smooths the jump at the end of a wave (polyBLEP), because a jump drawn
+on the nearest sample adds tones that aren't in the note and move the wrong way as it slides
+(aliasing). Hard Sync didn't: its slave wave's own wrap, the middle of its square and the
+master's reset were all drawn raw. Measured at 1x on C4, what wasn't on a harmonic below 5 kHz
+was only 20 to 27 dB down, against 68 dB for Dual Saw; 4x oversampling brought it to 32 to 39.
+**Decision:** `sync_edges()` works out where each of those jumps falls between this sample and
+the next, how high it is (the reset's depends on where the slave had got to), and smooths both
+sides. The half the next sample needs waits in `O_FB[k]`, which this engine didn't use.
+**Consequences:**
+- 64 to 70 dB down at every quality, as clean as Dual Saw. The pitch, level and shape are the
+  same; the haze over high notes is gone, so an old project's Hard Sync sounds a little cleaner.
+- `test_render.py` measures it ("aliasing"), and fails with the old engine.
+- Cross-Fold and FM Cross-Mod have no jumps to smooth: their extra tones come from folding and
+  modulation, and Oversampling is the control for them.

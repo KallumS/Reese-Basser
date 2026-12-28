@@ -5,10 +5,10 @@ A REAPER instrument that only makes Reese basses. It is a single JSFX file
 **REAPER 6.74+** (102 parameters, slider shaping, `tags:instrument`).
 
 **Status:** v1.1 is owner-tested and working in REAPER (macOS): a paged UI (SYNTH / MODULATION /
-FX + MANGLE), 8 engines, 20 presets. v1.1.1 (wording, ADR-014), **v1.2 (Apple's HIG Foundations,
-ADR-015: 7:1 text, interface size, the keyboard alone, system font) and v1.3 (the final sweep: 3:1
-edges, no flashing, the interface fits the width, Undo for presets and Mutate) are on
-`ccr-f2d9adc9-lanc9o` and not yet run in REAPER.** See "Current status" at the end of `docs/SESSION_LOG.md`.
+FX + MANGLE), 8 engines, 20 presets. Since then, on `main` and in
+the ReaPack index but **not yet run in REAPER**: v1.1.1 (wording, ADR-014), v1.2 (Apple's HIG Foundations,
+ADR-015), v1.3 (the final sweep), v1.4 (Kalibre's themes and fades, ADR-016), v1.5 (Hard Sync's aliasing,
+ADR-017) and v1.7 (twenty themes, 28 December 2026). See "Current status" at the end of `docs/SESSION_LOG.md`.
 
 Read first: `docs/JSFX_NOTES.md` (verified language/API facts; they have already
 caused real bugs), `docs/DECISIONS.md` (why things are the way they are),

@@ -265,9 +265,22 @@ A review of the whole family found Hard Sync's edges drawn raw. Smoothed (ADR-01
 measurement in `test_render.py` that failed first: −20 to −27 dB before, −64 to −70 after. Not
 yet heard in REAPER.
 
-## Current status (end of session 5)
+## Session 7 (28 December 2026): twenty themes (1.6, 1.7)
 
-- **v1.3 on `ccr-f2d9adc9-lanc9o`** (with 1.1.1 and 1.2), not yet run in REAPER.
+Versions 1.6 and 1.7. Kalibre's themes brought up to date, at the musician's wish:
+ten new ones and the earlier ones further apart in colour, then Porcelain taken
+out, which leaves twenty. Silver Lagoon has Porcelain's place, so every other
+theme kept its own place, and is still the one shown where it was chosen.
+The theme's record says how (ADR-016).
+
+The pages were brought up to date the same day: the version, the branches
+merged since, and the number of themes.
+
+Not tried in REAPER itself yet.
+
+## Current status (end of session 7)
+
+- **v1.7 on `main`**, in the ReaPack index. Nothing since 1.1 has been run in REAPER yet.
   `tools/test_render.py` passes (FAILURES: 0).
 - Ask the user, when they try it: after choosing a preset or a mutation, does Edit → Undo bring
   the old sound back in one step (or two)? At 200%, does the window fill its width without

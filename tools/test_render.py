@@ -66,6 +66,25 @@ def render(exe, out, name, sliders, notes, secs=2.0, sr=44100, tempo=174, init_s
     return read_wav(wav), speed
 
 
+ALIAS = [
+    ('Dual Saw', {1: 0, 6: 0, 8: 0}, -50),
+    ('Sync, saw, x2.7', {1: 5, 6: 24.3, 7: 0, 8: 0}, -50),
+    ('Sync, saw, x5.4', {1: 5, 6: 62.9, 7: 0, 8: 0}, -50),
+    ('Sync, square, x3.3', {1: 5, 6: 32.9, 7: 100, 8: 0}, -50),
+    ('Sync, half way, x7.6', {1: 5, 6: 94.3, 7: 50, 8: 50}, -50),
+]
+
+
+def off_harmonic(x, sr, f0, top=5000):
+    """Energy up to `top` that is not at a multiple of f0, against all of it there (dB)."""
+    w = np.blackman(len(x))
+    p = np.abs(np.fft.rfft(x * w)) ** 2
+    f = np.fft.rfftfreq(len(x), 1 / sr)
+    k = np.abs(f / f0 - np.round(f / f0)) * f0
+    band = (f > 30) & (f < top)
+    return 10 * np.log10(p[band & (k > 6)].sum() / p[band].sum())
+
+
 def envelope_rate(x, sr, lo=0.3, hi=30):
     """Dominant amplitude-modulation frequency of the signal (Hz)."""
     m = x.mean(axis=1)
@@ -391,6 +410,19 @@ def main():
             ok = abs(r - bhz) < 0.25 or abs(r - 2 * bhz) < 0.25
             fails += not ok
             print(f'  beat {bhz} Hz, note {note}: measured {r:.2f} Hz {"OK" if ok else "FAIL"}')
+
+    # Every edge an engine draws falls between two samples: drawn on the sample it aliases, tones
+    # below and between the harmonics that move the wrong way as the pitch does. One voice, no
+    # drift, detune or filter, at 1x: all that belongs is at whole multiples of the note.
+    print('--- aliasing: what is not on a harmonic, against what is (1x)')
+    note = 60
+    f0 = 440 * 2 ** ((note - 69) / 12)
+    for name, s, most in ALIAS:
+        x, _ = render(exe, a.out, 'alias', {2: 0, 11: 0, 12: 0, 21: 5, 47: 0, 80: 0, 79: 0, **s}, [(0.0, note, 100)], secs=1.4)
+        db = off_harmonic(x[13230:].mean(axis=1), 44100, f0)
+        ok = db < most
+        fails += not ok
+        print(f'  {name:26s} {db:6.1f} dB (at most {most}) {"OK" if ok else "FAIL"}')
 
     print('--- tempo sync: 1/4 at 120 bpm = 2 Hz')
     x, _ = render(exe, a.out, 'beat_sync', {1: 0, 3: 2, 5: 6, 21: 5, 11: 0, 12: 0},
